@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 
@@ -80,9 +81,11 @@ export default function Clients() {
       <h2 className="text-lg font-semibold">Mes clients ({visibles.length})</h2>
       <ul className="flex flex-col gap-2">
         {visibles.map((c) => (
-          <li key={c.id} className="rounded-lg border border-gray-200 p-3">
-            <div className="text-lg font-semibold">{c.nom}</div>
-            <div className="text-gray-600">{c.telephone ?? "Pas de téléphone"}</div>
+                    <li key={c.id}>
+            <Link href={`/clients/${c.id}`} className="block rounded-lg border border-gray-200 p-3">
+              <div className="text-lg font-semibold">{c.nom}</div>
+              <div className="text-gray-600">{c.telephone ?? "Pas de téléphone"}</div>
+            </Link>
           </li>
         ))}
         {visibles.length === 0 && <li className="text-gray-600">Aucun client pour l'instant.</li>}
