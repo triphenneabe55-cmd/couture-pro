@@ -58,6 +58,7 @@ export default function Clients() {
 
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-6">
+            <Link href="/accueil" className="underline">← Accueil</Link>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{atelier}</h1>
         <button className="underline" onClick={deconnexion}>Me déconnecter</button>

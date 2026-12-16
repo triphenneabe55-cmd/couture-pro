@@ -29,7 +29,7 @@ export default function Login() {
       const { error } = await supabase.auth.signInWithPassword({ email, password: mdp });
       if (error) return setMsg(error.message);
     }
-    router.push("/clients");
+    router.push("/accueil");
   }
 
   const champ = "w-full rounded-lg border border-gray-300 p-3 text-lg";
