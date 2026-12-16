@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -21,7 +21,7 @@ const MODES = [
 const argent = (n: number) => n.toLocaleString("fr-FR") + " FCFA";
 const nombre = (t: string) => parseInt(t.replace(/\s/g, ""), 10) || 0;
 
-export default function NouvelleCommande() {
+function NouvelleCommande() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [atelierId, setAtelierId] = useState("");
@@ -187,7 +187,7 @@ export default function NouvelleCommande() {
           <span>Reste à payer</span>
           <strong className="text-xl text-orange-700">{argent(reste)}</strong>
         </div>
-       
+
         <label className="flex flex-col gap-1 text-sm text-gray-600">
           Date de livraison
           <input type="date" className={champ + " text-black"} value={livraison}
@@ -201,5 +201,13 @@ export default function NouvelleCommande() {
         {msg && <p className="font-semibold text-red-700">{msg}</p>}
       </form>
     </main>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense fallback={<main className="p-6">Chargement...</main>}>
+      <NouvelleCommande />
+    </Suspense>
   );
 }

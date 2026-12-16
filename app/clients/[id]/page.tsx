@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -35,7 +35,7 @@ const STATUTS: Record<string, string> = {
   livre: "Livré",
 };
 
-export default function FicheClient() {
+ function FicheClient() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [atelierId, setAtelierId] = useState("");
@@ -202,5 +202,12 @@ export default function FicheClient() {
         {historique.length === 0 && <li className="text-gray-600">Aucune mesure enregistrée.</li>}
       </ul>
     </main>
+  );
+}
+export default function Page() {
+  return (
+    <Suspense fallback={<main className="p-6">Chargement...</main>}>
+      <FicheClient />
+    </Suspense>
   );
 }
