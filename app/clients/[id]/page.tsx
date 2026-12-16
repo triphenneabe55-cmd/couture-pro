@@ -18,6 +18,22 @@ type Mesure = {
   valeurs: Record<string, number>;
   remarques: string | null;
 };
+type Commande = {
+  id: string;
+  type_vetement: string;
+  date_livraison: string;
+  statut: string;
+  prix_total: number;
+  reste_a_payer: number;
+};
+
+const STATUTS: Record<string, string> = {
+  a_couper: "À couper",
+  en_couture: "En couture",
+  essayage: "Essayage",
+  pret: "Prêt",
+  livre: "Livré",
+};
 
 export default function FicheClient() {
   const { id } = useParams<{ id: string }>();
@@ -29,6 +45,7 @@ export default function FicheClient() {
   const [valeurs, setValeurs] = useState<Record<string, string>>({});
   const [remarques, setRemarques] = useState("");
   const [msg, setMsg] = useState("");
+  const [commandes, setCommandes] = useState<Commande[]>([]);
 
   const choisirType = useCallback((t: string, hist: Mesure[]) => {
     setType(t);
@@ -66,6 +83,14 @@ export default function FicheClient() {
       choisirType("Chemise", hist);
     });
   }, [id, router, charger, choisirType]);
+    useEffect(() => {
+    supabase
+      .from("commandes_solde")
+      .select("id, type_vetement, date_livraison, statut, prix_total, reste_a_payer")
+      .eq("client_id", id)
+      .order("date_livraison")
+      .then(({ data }) => setCommandes((data ?? []) as Commande[]));
+  }, [id]);
 
   async function enregistrer(e: React.FormEvent) {
     e.preventDefault();
@@ -97,6 +122,34 @@ export default function FicheClient() {
         <h1 className="text-2xl font-bold">{client.nom}</h1>
         <p className="text-gray-600">{client.telephone ?? "Pas de téléphone"}</p>
       </div>
+      
+      <Link href={`/clients/${id}/commande`}
+        className="rounded-lg bg-orange-700 p-3 text-center text-lg font-semibold text-white">
+        Nouvelle commande
+      </Link>
+
+      <h2 className="text-lg font-semibold">Commandes</h2>
+            <ul className="flex flex-col gap-2">
+        {commandes.map((c) => (
+          <li key={c.id}>
+            <Link href={`/clients/${id}/commande/${c.id}`}
+              className="block rounded-lg border border-gray-200 p-3">
+              <div className="flex justify-between">
+                <strong>{c.type_vetement}</strong>
+                <span>{STATUTS[c.statut] ?? c.statut}</span>
+              </div>
+              <div className="text-sm text-gray-600">
+                Livraison : {c.date_livraison.split("-").reverse().join("/")}
+              </div>
+              <div className="text-sm">
+                Prix : {Number(c.prix_total).toLocaleString("fr-FR")} FCFA · Reste à payer :{" "}
+                <strong>{Number(c.reste_a_payer).toLocaleString("fr-FR")} FCFA</strong>
+              </div>
+            </Link>
+          </li>
+        ))}
+        {commandes.length === 0 && <li className="text-gray-600">Aucune commande.</li>}
+      </ul>
 
       <div className="flex flex-wrap gap-2">
         {Object.keys(MESURES).map((t) => (
