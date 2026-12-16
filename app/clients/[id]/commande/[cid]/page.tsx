@@ -21,7 +21,6 @@ type Paiement = { id: string; montant: number; mode: string; paye_le: string };
 const STATUTS: Record<string, string> = {
   a_couper: "À couper",
   en_couture: "En couture",
-  essayage: "Essayage",
   pret: "Prêt",
   livre: "Livré",
 };
