@@ -119,11 +119,11 @@ const STATUTS: Record<string, string> = {
       <Link href="/clients" className="underline">← Mes clients</Link>
       <div>
         <h1 className="text-2xl font-bold">{client.nom}</h1>
-        <p className="text-gray-600">{client.telephone ?? "Pas de téléphone"}</p>
+        <p className="text-doux">{client.telephone ?? "Pas de téléphone"}</p>
       </div>
       
       <Link href={`/clients/${id}/commande`}
-        className="rounded-lg bg-orange-700 p-3 text-center text-lg font-semibold text-white">
+        className="rounded-lg bg-encre p-3 text-center text-lg font-semibold text-ivoire">
         Nouvelle commande
       </Link>
 
@@ -132,12 +132,12 @@ const STATUTS: Record<string, string> = {
         {commandes.map((c) => (
           <li key={c.id}>
             <Link href={`/clients/${id}/commande/${c.id}`}
-              className="block rounded-lg border border-gray-200 p-3">
+              className="block rounded-lg border border-bordure p-3">
               <div className="flex justify-between">
                 <strong>{c.type_vetement}</strong>
                 <span>{STATUTS[c.statut] ?? c.statut}</span>
               </div>
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-doux">
                 Livraison : {c.date_livraison.split("-").reverse().join("/")}
               </div>
               <div className="text-sm">
@@ -147,14 +147,14 @@ const STATUTS: Record<string, string> = {
             </Link>
           </li>
         ))}
-        {commandes.length === 0 && <li className="text-gray-600">Aucune commande.</li>}
+        {commandes.length === 0 && <li className="text-doux">Aucune commande.</li>}
       </ul>
 
       <div className="flex flex-wrap gap-2">
         {Object.keys(MESURES).map((t) => (
           <button key={t} type="button" onClick={() => choisirType(t, historique)}
             className={`rounded-full border px-4 py-2 font-semibold ${
-              t === type ? "border-orange-700 bg-orange-700 text-white" : "border-gray-300"
+              t === type ? "border-encre bg-encre text-ivoire" : "border-doux"
             }`}>
             {t}
           </button>
@@ -165,40 +165,40 @@ const STATUTS: Record<string, string> = {
         <h2 className="text-lg font-semibold">Mesures : {type} (en cm)</h2>
         <div className="grid grid-cols-2 gap-3">
           {MESURES[type].map((nom) => (
-            <label key={nom} className="flex flex-col gap-1 text-sm text-gray-600">
+            <label key={nom} className="flex flex-col gap-1 text-sm text-doux">
               {nom}
               <input inputMode="decimal"
-                className="rounded-lg border border-gray-300 p-3 text-lg font-semibold text-black"
+                className="rounded-lg border border-doux p-3 text-lg font-semibold text-encre"
                 value={valeurs[nom] ?? ""}
                 onChange={(e) => setValeurs({ ...valeurs, [nom]: e.target.value })} />
             </label>
           ))}
         </div>
-        <label className="flex flex-col gap-1 text-sm text-gray-600">
+        <label className="flex flex-col gap-1 text-sm text-doux">
           Remarques
-          <textarea className="rounded-lg border border-gray-300 p-3 text-base text-black"
+          <textarea className="rounded-lg border border-doux p-3 text-base text-encre"
             rows={2} value={remarques} onChange={(e) => setRemarques(e.target.value)} />
         </label>
-        <button className="rounded-lg bg-orange-700 p-3 text-lg font-semibold text-white">
+        <button className="rounded-lg bg-encre p-3 text-lg font-semibold text-ivoire">
           Enregistrer les mesures
         </button>
-        {msg && <p className="font-semibold text-gray-800">{msg}</p>}
+        {msg && <p className="font-semibold text-encre">{msg}</p>}
       </form>
 
       <h2 className="text-lg font-semibold">Historique</h2>
       <ul className="flex flex-col gap-2">
         {historique.map((m) => (
-          <li key={m.id} className="rounded-lg border border-gray-200 p-3">
+          <li key={m.id} className="rounded-lg border border-bordure p-3">
             <div className="font-semibold">
               {m.type_vetement} · {m.date_prise.split("-").reverse().join("/")}
             </div>
-            <div className="text-sm text-gray-600">
+            <div className="text-sm text-doux">
               {Object.entries(m.valeurs).map(([k, v]) => `${k} ${v}`).join(" · ")}
             </div>
             {m.remarques && <div className="text-sm italic">{m.remarques}</div>}
           </li>
         ))}
-        {historique.length === 0 && <li className="text-gray-600">Aucune mesure enregistrée.</li>}
+        {historique.length === 0 && <li className="text-doux">Aucune mesure enregistrée.</li>}
       </ul>
     </main>
   );

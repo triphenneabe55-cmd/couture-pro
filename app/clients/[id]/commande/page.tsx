@@ -94,10 +94,10 @@ function NouvelleCommande() {
     router.push(`/clients/${id}/commande/${cmd.id}`);
   }
 
-  const champ = "w-full rounded-lg border border-gray-300 p-3 text-lg";
+  const champ = "w-full rounded-lg border border-doux p-3 text-lg";
   const bouton = (actif: boolean) =>
     `rounded-lg border-2 p-3 text-left font-semibold ${
-      actif ? "border-orange-700" : "border-gray-200"
+      actif ? "border-encre" : "border-bordure"
     }`;
 
   return (
@@ -111,7 +111,7 @@ function NouvelleCommande() {
             <button key={t} type="button"
               onClick={() => { setType(t); setStyle({}); }}
               className={`rounded-full border px-4 py-2 font-semibold ${
-                t === type ? "border-orange-700 bg-orange-700 text-white" : "border-gray-300"
+                t === type ? "border-encre bg-encre text-ivoire" : "border-doux"
               }`}>
               {t}
             </button>
@@ -119,11 +119,11 @@ function NouvelleCommande() {
         </div>
 
         {mesure ? (
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-doux">
             Mesures utilisées : prises le {mesure.date_prise.split("-").reverse().join("/")}.
           </p>
         ) : (
-          <p className="text-sm text-red-700">
+          <p className="text-sm text-retard">
             Aucune mesure enregistrée pour ce vêtement.{" "}
             <Link href={`/clients/${id}`} className="underline">Ajouter les mesures</Link>
           </p>
@@ -131,24 +131,24 @@ function NouvelleCommande() {
 
         <div className="grid grid-cols-2 gap-3">
           {STYLES[type].map((nom) => (
-            <label key={nom} className="flex flex-col gap-1 text-sm text-gray-600">
+            <label key={nom} className="flex flex-col gap-1 text-sm text-doux">
               {nom}
-              <input className="rounded-lg border border-gray-300 p-3 text-lg text-black"
+              <input className="rounded-lg border border-doux p-3 text-lg text-encre"
                 value={style[nom] ?? ""}
                 onChange={(e) => setStyle({ ...style, [nom]: e.target.value })} />
             </label>
           ))}
         </div>
 
-        <label className="flex flex-col gap-1 text-sm text-gray-600">
+        <label className="flex flex-col gap-1 text-sm text-doux">
           Tissu
-          <input className={champ + " text-black"} placeholder="Ex. bazin bleu" value={tissu}
+          <input className={champ + " text-encre"} placeholder="Ex. bazin bleu" value={tissu}
             onChange={(e) => setTissu(e.target.value)} />
         </label>
 
-        <label className="flex flex-col gap-1 text-sm text-gray-600">
+        <label className="flex flex-col gap-1 text-sm text-doux">
           Prix total (FCFA)
-          <input className={champ + " font-semibold text-black"} inputMode="numeric"
+          <input className={champ + " font-semibold text-encre"} inputMode="numeric"
             placeholder="15000" value={prix}
             onChange={(e) => setPrix(e.target.value.replace(/\D/g, ""))} required />
         </label>
@@ -166,39 +166,39 @@ function NouvelleCommande() {
         </div>
 
         {paiement === "avance" && (
-          <label className="flex flex-col gap-1 text-sm text-gray-600">
+          <label className="flex flex-col gap-1 text-sm text-doux">
             Montant de l'avance (FCFA)
-            <input className={champ + " text-black"} inputMode="numeric" placeholder="5000"
+            <input className={champ + " text-encre"} inputMode="numeric" placeholder="5000"
               value={avance}
               onChange={(e) => setAvance(e.target.value.replace(/\D/g, ""))} />
           </label>
         )}
 
         {montantPaye > 0 && (
-          <label className="flex flex-col gap-1 text-sm text-gray-600">
+          <label className="flex flex-col gap-1 text-sm text-doux">
             Mode de paiement
-            <select className={champ + " text-black"} value={mode} onChange={(e) => setMode(e.target.value)}>
+            <select className={champ + " text-encre"} value={mode} onChange={(e) => setMode(e.target.value)}>
               {MODES.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
             </select>
           </label>
         )}
 
-        <div className="flex items-center justify-between rounded-xl border border-gray-200 p-4 text-lg">
+        <div className="flex items-center justify-between rounded-xl border border-bordure p-4 text-lg">
           <span>Reste à payer</span>
-          <strong className="text-xl text-orange-700">{argent(reste)}</strong>
+          <strong className="text-xl text-brun">{argent(reste)}</strong>
         </div>
 
-        <label className="flex flex-col gap-1 text-sm text-gray-600">
+        <label className="flex flex-col gap-1 text-sm text-doux">
           Date de livraison
-          <input type="date" className={champ + " text-black"} value={livraison}
+          <input type="date" className={champ + " text-encre"} value={livraison}
             min={new Date().toISOString().slice(0, 10)}
             onChange={(e) => setLivraison(e.target.value)} required />
         </label>
 
-        <button className="rounded-lg bg-orange-700 p-3 text-lg font-semibold text-white">
+        <button className="rounded-lg bg-encre p-3 text-lg font-semibold text-ivoire">
           Enregistrer la commande
         </button>
-        {msg && <p className="font-semibold text-red-700">{msg}</p>}
+        {msg && <p className="font-semibold text-retard">{msg}</p>}
       </form>
     </main>
   );

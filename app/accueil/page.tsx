@@ -14,6 +14,7 @@ type Cmd = {
   prix_total: number;
   reste_a_payer: number;
   created_at: string;
+  client_prevenu_le: string | null;
 };
 
 const STATUTS: Record<string, string> = {
@@ -50,7 +51,7 @@ export default function Accueil() {
       setAtelier(a?.nom ?? "");
       const { data: c } = await supabase
         .from("commandes_solde")
-        .select("id, client_id, type_vetement, date_livraison, statut, prix_total, reste_a_payer, created_at")
+                .select("id, client_id, type_vetement, date_livraison, statut, prix_total, reste_a_payer, created_at, client_prevenu_le")
         .order("date_livraison")
         .limit(500);
       const { data: cl } = await supabase.from("clients").select("id, nom");
@@ -91,8 +92,12 @@ export default function Accueil() {
   const liste = onglet === "afaire" ? afaireTriees : livreesTriees;
 
   const chip = (actif: boolean) =>
-    `rounded-full border px-4 py-2 font-semibold ${
-      actif ? "border-orange-700 bg-orange-700 text-white" : "border-gray-300"
+    `min-h-11 rounded-full border px-4 font-semibold ${
+      actif ? "border-encre bg-encre text-ivoire" : "border-doux text-encre"
+    }`;
+  const chipTri = (actif: boolean) =>
+    `min-h-9 rounded-full border px-3 font-semibold ${
+      actif ? "border-encre bg-encre text-ivoire" : "border-doux text-encre"
     }`;
 
   function carte(c: Cmd) {
@@ -100,104 +105,105 @@ export default function Accueil() {
     const livre = c.statut === "livre";
     const reste = Number(c.reste_a_payer);
     let texte = "";
-    let couleur = "text-gray-600";
+    let couleur = "text-doux";
     if (livre) {
       texte = "Livrée";
-      if (reste > 0) couleur = "text-orange-700";
+      if (reste > 0) couleur = "text-brun";
     } else {
       texte = libelle(e);
-      if (e < 0) couleur = "text-red-700";
-      else if (e <= 7) couleur = "text-orange-700";
+      if (e < 0) couleur = "text-retard";
+      else if (e <= 7) couleur = "text-brun";
     }
     return (
       <Link
         key={c.id}
         href={`/clients/${c.client_id}/commande/${c.id}`}
-        className="block rounded-lg border border-gray-200 bg-white p-3"
+        className="block rounded-2xl border border-bordure bg-white px-3.5 py-3"
       >
         <div className="flex justify-between gap-2">
           <strong>
             {c.type_vetement} · {noms[c.client_id] ?? "Client"}
           </strong>
-          <span className="text-sm">{STATUTS[c.statut] ?? c.statut}</span>
+          <span className="text-sm text-doux">{STATUTS[c.statut] ?? c.statut}</span>
         </div>
-        <div className="text-sm">
-          <span className={`font-semibold ${couleur}`}>{texte}</span> · {dateFr(c.date_livraison)}
-        </div>
-        <div className="text-sm">
+               <div className="text-sm">
           Reste à payer : <strong>{argent(reste)}</strong>
         </div>
+        {c.statut === "pret" && !c.client_prevenu_le && (
+          <div className="mt-1 text-sm font-bold text-brun">Client à prévenir</div>
+        )}
       </Link>
     );
   }
 
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-4 p-6 pb-28">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{atelier}</h1>
-        <button className="underline" onClick={deconnexion}>Me déconnecter</button>
-      </div>
+    <div className="pb-28">
+      <header className="rounded-b-3xl bg-encre text-ivoire">
+        <div className="mx-auto max-w-md px-5 pb-5 pt-6">
+          <div className="flex items-center justify-between">
+            <h1 className="text-[22px] font-bold">{atelier}</h1>
+            <button className="py-2 text-sm underline" onClick={deconnexion}>
+              Me déconnecter
+            </button>
+          </div>
 
-      <div className="rounded-xl border border-gray-200 bg-white p-4">
-        <div className="text-4xl font-bold">{nbSemaine}</div>
-        <div className="text-gray-600">
-          vêtement{nbSemaine > 1 ? "s" : ""} à rendre cette semaine
-        </div>
-      </div>
-      <div className="flex gap-2">
-        <div className="flex-1 rounded-xl border border-gray-200 bg-white p-3">
-          <div className={`text-2xl font-bold ${nbRetard > 0 ? "text-red-700" : ""}`}>{nbRetard}</div>
-          <div className="text-sm text-gray-600">en retard</div>
-        </div>
-        <div className="flex-1 rounded-xl border border-gray-200 bg-white p-3">
-          <div className="text-xl font-bold text-orange-700">{argent(aEncaisser)}</div>
-          <div className="text-sm text-gray-600">à encaisser</div>
-        </div>
-      </div>
+          <div className="mt-3">
+            <div className="text-6xl font-bold leading-none text-or">{nbSemaine}</div>
+            <div className="mt-1 text-base">
+              vêtement{nbSemaine > 1 ? "s" : ""} à rendre cette semaine
+            </div>
+          </div>
 
-      <div className="flex gap-2">
-        <button className={chip(onglet === "afaire")} onClick={() => setOnglet("afaire")}>
-          À faire ({enCours.length})
-        </button>
-        <button className={chip(onglet === "livrees")} onClick={() => setOnglet("livrees")}>
-          Livrées ({livrees.length})
-        </button>
-      </div>
+          <div className="mt-4 flex gap-2.5">
+            <div className="flex-1 rounded-xl bg-nuit px-3 py-2.5">
+              <div className={`text-[22px] font-bold ${nbRetard > 0 ? "text-corail" : ""}`}>
+                {nbRetard}
+              </div>
+              <div className="text-[13px]">en retard</div>
+            </div>
+            <div className="flex-[1.5] rounded-xl bg-nuit px-3 py-2.5">
+              <div className="text-xl font-bold">{argent(aEncaisser)}</div>
+              <div className="text-[13px]">à encaisser</div>
+            </div>
+          </div>
+        </div>
+      </header>
 
-      {onglet === "afaire" && (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-gray-600">Trier par :</span>
-          <button
-            className={`rounded-full border px-3 py-1 font-semibold ${
-              tri === "date" ? "border-orange-700 text-orange-700" : "border-gray-300"
-            }`}
-            onClick={() => setTri("date")}
-          >
-            Date de livraison
+      <main className="mx-auto flex max-w-md flex-col gap-3 px-5 pt-4">
+        <div className="flex gap-2">
+          <button className={chip(onglet === "afaire")} onClick={() => setOnglet("afaire")}>
+            À faire ({enCours.length})
           </button>
-          <button
-            className={`rounded-full border px-3 py-1 font-semibold ${
-              tri === "creation" ? "border-orange-700 text-orange-700" : "border-gray-300"
-            }`}
-            onClick={() => setTri("creation")}
-          >
-            Ordre de création
+          <button className={chip(onglet === "livrees")} onClick={() => setOnglet("livrees")}>
+            Livrées ({livrees.length})
           </button>
         </div>
-      )}
 
-      <div className="flex flex-col gap-2">
-        {liste.map((c) => carte(c))}
-        {liste.length === 0 && (
-          <p className="text-gray-600">
-            {onglet === "afaire"
-              ? "Aucune commande à faire. Touchez « + Nouvelle commande »."
-              : "Aucune commande livrée pour l'instant."}
-          </p>
+        {onglet === "afaire" && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-doux">Trier par :</span>
+            <button className={chipTri(tri === "date")} onClick={() => setTri("date")}>
+              Date de livraison
+            </button>
+            <button className={chipTri(tri === "creation")} onClick={() => setTri("creation")}>
+              Création
+            </button>
+          </div>
         )}
-      </div>
+
+        <div className="flex flex-col gap-2">
+          {liste.map((c) => carte(c))}
+          {liste.length === 0 && (
+            <p className="text-doux">
+              {onglet === "afaire"
+                ? "Aucune commande à faire. Touchez « + Nouvelle commande »."
+                : "Aucune commande livrée pour l'instant."}
+            </p>
+          )}
+        </div>
+      </main>
 
       <BarreNavigation />
-    </main>
+    </div>
   );
 }

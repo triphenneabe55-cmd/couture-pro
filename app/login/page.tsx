@@ -32,7 +32,7 @@ export default function Login() {
     router.push("/accueil");
   }
 
-  const champ = "w-full rounded-lg border border-gray-300 p-3 text-lg";
+  const champ = "w-full rounded-lg border border-doux p-3 text-lg";
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 p-6">
@@ -49,12 +49,12 @@ export default function Login() {
           onChange={(e) => setEmail(e.target.value)} required />
         <input className={champ} type="password" placeholder="Mot de passe (6 caractères minimum)"
           value={mdp} onChange={(e) => setMdp(e.target.value)} minLength={6} required />
-        <button className="rounded-lg bg-orange-700 p-3 text-lg font-semibold text-white">
+        <button className="rounded-lg bg-encre p-3 text-lg font-semibold text-ivoire">
           {mode === "connexion" ? "Me connecter" : "Créer mon compte"}
         </button>
       </form>
 
-      {msg && <p className="text-red-700">{msg}</p>}
+      {msg && <p className="text-retard">{msg}</p>}
 
       <button className="text-left underline"
         onClick={() => setMode(mode === "connexion" ? "inscription" : "connexion")}>

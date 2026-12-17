@@ -9,7 +9,7 @@ export default function BarreNavigation() {
     <Link
       href={href}
       className={`flex-1 py-4 text-center font-semibold ${
-        chemin === href ? "text-orange-700" : "text-gray-600"
+        chemin === href ? "text-encre" : "text-doux"
       }`}
     >
       {texte}
@@ -17,12 +17,12 @@ export default function BarreNavigation() {
   );
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)]">
-      <div className="mx-auto flex max-w-md items-center">
+    <nav className="fixed inset-x-0 bottom-0 border-t border-bordure bg-white pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto flex max-w-md items-center px-3 pb-3">
         {onglet("/accueil", "Commandes")}
         <Link
           href="/nouvelle-commande"
-          className="-mt-6 rounded-full bg-orange-700 px-5 py-4 text-center text-sm font-bold text-white shadow-lg"
+          className="-mt-5 rounded-full bg-or px-5 py-4 text-center text-sm font-bold text-encre shadow-lg"
         >
           + Nouvelle commande
         </Link>

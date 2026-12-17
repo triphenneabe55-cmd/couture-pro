@@ -55,7 +55,7 @@ export default function Clients() {
   const visibles = clients.filter((c) =>
     c.nom.toLowerCase().includes(recherche.toLowerCase())
   );
-  const champ = "w-full rounded-lg border border-gray-300 p-3 text-lg";
+  const champ = "w-full rounded-lg border border-doux p-3 text-lg";
 
   return (
         <main className="mx-auto flex max-w-md flex-col gap-4 p-6 pb-28">
@@ -64,16 +64,16 @@ export default function Clients() {
         <button className="underline" onClick={deconnexion}>Me déconnecter</button>
       </div>
 
-      <form onSubmit={ajouter} className="flex flex-col gap-3 rounded-xl border border-gray-200 p-4">
+      <form onSubmit={ajouter} className="flex flex-col gap-3 rounded-xl border border-bordure p-4">
         <h2 className="text-lg font-semibold">Nouveau client</h2>
         <input className={champ} placeholder="Nom du client" value={nom}
           onChange={(e) => setNom(e.target.value)} required />
         <input className={champ} type="tel" placeholder="Téléphone (WhatsApp)" value={tel}
           onChange={(e) => setTel(e.target.value)} />
-        <button className="rounded-lg bg-orange-700 p-3 text-lg font-semibold text-white">
+        <button className="rounded-lg bg-encre p-3 text-lg font-semibold text-ivoire">
           Ajouter le client
         </button>
-        {msg && <p className="text-red-700">{msg}</p>}
+        {msg && <p className="text-retard">{msg}</p>}
       </form>
 
       <input className={champ} placeholder="Chercher un client..." value={recherche}
@@ -83,13 +83,13 @@ export default function Clients() {
       <ul className="flex flex-col gap-2">
         {visibles.map((c) => (
                     <li key={c.id}>
-            <Link href={`/clients/${c.id}`} className="block rounded-lg border border-gray-200 p-3">
+            <Link href={`/clients/${c.id}`} className="block rounded-lg border border-bordure p-3">
               <div className="text-lg font-semibold">{c.nom}</div>
-              <div className="text-gray-600">{c.telephone ?? "Pas de téléphone"}</div>
+              <div className="text-doux">{c.telephone ?? "Pas de téléphone"}</div>
             </Link>
           </li>
         ))}
-        {visibles.length === 0 && <li className="text-gray-600">Aucun client pour l'instant.</li>}
+        {visibles.length === 0 && <li className="text-doux">Aucun client pour l'instant.</li>}
       </ul>
             <BarreNavigation />
     </main>

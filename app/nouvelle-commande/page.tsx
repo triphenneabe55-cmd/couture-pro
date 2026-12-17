@@ -291,25 +291,25 @@ export default function NouvelleCommande() {
       ? clients.filter((c) => norm(c.nom).includes(norm(nomClient.trim()))).slice(0, 5)
       : [];
 
-  const champ = "w-full rounded-lg border border-gray-300 p-3 text-lg text-black";
+  const champ = "w-full rounded-lg border border-doux p-3 text-lg text-encre";
   const chip = (actif: boolean) =>
     `rounded-full border px-4 py-2 font-semibold ${
-      actif ? "border-orange-700 bg-orange-700 text-white" : "border-gray-300"
+      actif ? "border-encre bg-encre text-ivoire" : "border-doux"
     }`;
   const bouton = (actif: boolean) =>
     `rounded-lg border-2 p-3 text-left font-semibold ${
-      actif ? "border-orange-700" : "border-gray-200"
+      actif ? "border-encre" : "border-bordure"
     }`;
 
   if (sauvee) {
     return (
       <main className="mx-auto flex max-w-md flex-col gap-4 p-6">
         <h1 className="text-2xl font-bold">Commande enregistrée</h1>
-        <p className="font-semibold text-red-700">
+        <p className="font-semibold text-retard">
           Une photo n&apos;a pas pu être envoyée. Vous pourrez l&apos;ajouter depuis la commande.
         </p>
         <Link href={`/clients/${sauvee.client_id}/commande/${sauvee.commande_id}`}
-          className="rounded-lg bg-orange-700 p-3 text-center text-lg font-semibold text-white">
+          className="rounded-lg bg-encre p-3 text-center text-lg font-semibold text-ivoire">
           Ouvrir la commande
         </Link>
         <Link href="/accueil" className="text-center underline">Retour à l&apos;accueil</Link>
@@ -321,7 +321,7 @@ export default function NouvelleCommande() {
     <main className="mx-auto flex max-w-md flex-col gap-4 p-6">
       <Link href="/accueil" className="underline">← Accueil</Link>
       <div>
-        <div className="text-sm font-semibold text-gray-600">
+        <div className="text-sm font-semibold text-doux">
           ÉTAPE {etape} SUR 2 · {etape === 1 ? "CLIENT, MESURES ET MODÈLE" : "PRIX ET LIVRAISON"}
         </div>
         <h1 className="text-2xl font-bold">Nouvelle commande</h1>
@@ -330,9 +330,9 @@ export default function NouvelleCommande() {
       {etape === 1 && (
         <>
           <section className="flex flex-col gap-2">
-            <label htmlFor="nomc" className="text-sm text-gray-600">Nom du client</label>
+            <label htmlFor="nomc" className="text-sm text-doux">Nom du client</label>
             {choisi ? (
-              <div className="flex items-center justify-between rounded-lg border-2 border-orange-700 p-3">
+              <div className="flex items-center justify-between rounded-lg border-2 border-encre p-3">
                 <strong className="text-lg">{choisi.nom}</strong>
                 <button type="button" className="underline" onClick={changerClient}>Changer</button>
               </div>
@@ -342,18 +342,18 @@ export default function NouvelleCommande() {
                   value={nomClient} onChange={(e) => setNomClient(e.target.value)} />
                 {suggestions.map((c) => (
                   <button key={c.id} type="button"
-                    className="rounded-lg border border-gray-200 p-3 text-left"
+                    className="rounded-lg border border-bordure p-3 text-left"
                     onClick={() => choisirClient(c)}>
                     <strong>{c.nom}</strong>{" "}
-                    <span className="text-gray-600">{c.telephone ?? ""}</span>
+                    <span className="text-doux">{c.telephone ?? ""}</span>
                   </button>
                 ))}
                 {nomClient.trim() && suggestions.length === 0 && (
-                  <p className="text-sm text-gray-600">Nouveau client.</p>
+                  <p className="text-sm text-doux">Nouveau client.</p>
                 )}
               </>
             )}
-            <label htmlFor="tel" className="mt-2 text-sm text-gray-600">Téléphone (WhatsApp)</label>
+            <label htmlFor="tel" className="mt-2 text-sm text-doux">Téléphone (WhatsApp)</label>
             <input id="tel" type="tel" inputMode="tel" className={champ}
               placeholder="01 41 62 79 58" value={telephone}
               onChange={(e) => setTelephone(e.target.value)} />
@@ -383,13 +383,13 @@ export default function NouvelleCommande() {
                 {l.perso ? (
                   <>
                     <input aria-label="Nom de la mesure" placeholder="Nom de la mesure"
-                      className="w-1/2 rounded-lg border border-gray-300 p-3 text-base text-black"
+                      className="w-1/2 rounded-lg border border-doux p-3 text-base text-encre"
                       value={l.nom} onChange={(e) => majLigne(i, { nom: e.target.value })} />
                     <input aria-label="Valeur de la mesure" inputMode="decimal" placeholder="cm"
-                      className="w-1/3 rounded-lg border border-gray-300 p-3 text-lg font-semibold text-black"
+                      className="w-1/3 rounded-lg border border-doux p-3 text-lg font-semibold text-encre"
                       value={l.valeur} onChange={(e) => majLigne(i, { valeur: e.target.value })} />
                     <button type="button" aria-label="Retirer cette mesure"
-                      className="px-2 text-xl text-red-700" onClick={() => retirerLigne(i)}>
+                      className="px-2 text-xl text-retard" onClick={() => retirerLigne(i)}>
                       ✕
                     </button>
                   </>
@@ -397,20 +397,20 @@ export default function NouvelleCommande() {
                   <label className="flex w-full items-center gap-2">
                     <span className="w-1/2">{l.nom}</span>
                     <input inputMode="decimal" placeholder="cm"
-                      className="w-1/3 rounded-lg border border-gray-300 p-3 text-lg font-semibold text-black"
+                      className="w-1/3 rounded-lg border border-doux p-3 text-lg font-semibold text-encre"
                       value={l.valeur} onChange={(e) => majLigne(i, { valeur: e.target.value })} />
                   </label>
                 )}
               </div>
             ))}
             <button type="button"
-              className="rounded-lg border-2 border-dashed border-gray-300 p-3 font-semibold"
+              className="rounded-lg border-2 border-dashed border-doux p-3 font-semibold"
               onClick={ajouterLigne}>
               + Ajouter une mesure
             </button>
-            <label className="mt-2 flex flex-col gap-1 text-sm text-gray-600">
+            <label className="mt-2 flex flex-col gap-1 text-sm text-doux">
               Remarques
-              <textarea className="rounded-lg border border-gray-300 p-3 text-base text-black"
+              <textarea className="rounded-lg border border-doux p-3 text-base text-encre"
                 rows={2} value={remarques} onChange={(e) => setRemarques(e.target.value)} />
             </label>
           </section>
@@ -419,15 +419,15 @@ export default function NouvelleCommande() {
             <h2 className="text-lg font-semibold">Modèle</h2>
             <div className="grid grid-cols-2 gap-3">
               {STYLES[vetement].map((nom) => (
-                <label key={nom} className="flex flex-col gap-1 text-sm text-gray-600">
+                <label key={nom} className="flex flex-col gap-1 text-sm text-doux">
                   {nom}
-                  <input className="rounded-lg border border-gray-300 p-3 text-lg text-black"
+                  <input className="rounded-lg border border-doux p-3 text-lg text-encre"
                     value={style[nom] ?? ""}
                     onChange={(e) => setStyle({ ...style, [nom]: e.target.value })} />
                 </label>
               ))}
             </div>
-            <label className="flex flex-col gap-1 text-sm text-gray-600">
+            <label className="flex flex-col gap-1 text-sm text-doux">
               Tissu
               <input className={champ} placeholder="Par exemple bazin bleu" value={tissu}
                 onChange={(e) => setTissu(e.target.value)} />
@@ -446,7 +446,7 @@ export default function NouvelleCommande() {
                 Modèle d&apos;inspiration
               </button>
             </div>
-            <label className="cursor-pointer rounded-lg bg-orange-700 p-3 text-center text-lg font-semibold text-white">
+            <label className="cursor-pointer rounded-lg bg-encre p-3 text-center text-lg font-semibold text-ivoire">
               Ajouter une photo
               <input type="file" accept="image/*" className="hidden" onChange={ajouterPhoto} />
             </label>
@@ -455,23 +455,23 @@ export default function NouvelleCommande() {
                 <div key={p.id} className="flex flex-col gap-1">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.apercu} alt={p.type}
-                    className="aspect-square w-full rounded-lg border border-gray-200 object-cover" />
+                    className="aspect-square w-full rounded-lg border border-bordure object-cover" />
                   <div className="flex justify-between text-sm">
                     <span>{p.type === "croquis" ? "Croquis" : "Inspiration"}</span>
-                    <button type="button" className="text-red-700 underline"
+                    <button type="button" className="text-retard underline"
                       onClick={() => retirerPhoto(p)}>
                       Retirer
                     </button>
                   </div>
                 </div>
               ))}
-              {photos.length === 0 && <p className="col-span-2 text-gray-600">Aucune photo.</p>}
+              {photos.length === 0 && <p className="col-span-2 text-doux">Aucune photo.</p>}
             </div>
           </section>
 
-          {msg && <p className="font-semibold text-red-700">{msg}</p>}
+          {msg && <p className="font-semibold text-retard">{msg}</p>}
           <button type="button" onClick={suivant}
-            className="rounded-lg bg-orange-700 p-3 text-lg font-semibold text-white">
+            className="rounded-lg bg-encre p-3 text-lg font-semibold text-ivoire">
             Suivant
           </button>
         </>
@@ -479,15 +479,15 @@ export default function NouvelleCommande() {
 
       {etape === 2 && (
         <form onSubmit={enregistrer} className="flex flex-col gap-4">
-          <div className="rounded-xl border border-gray-200 p-3">
+          <div className="rounded-xl border border-bordure p-3">
             <strong>{choisi ? choisi.nom : nomClient.trim()}</strong> · {typeFinal}
-            {tissu.trim() && <span className="text-gray-600"> · {tissu.trim()}</span>}
+            {tissu.trim() && <span className="text-doux"> · {tissu.trim()}</span>}
             {photos.length > 0 && (
-              <span className="text-gray-600"> · {photos.length} photo(s)</span>
+              <span className="text-doux"> · {photos.length} photo(s)</span>
             )}
           </div>
 
-          <label className="flex flex-col gap-1 text-sm text-gray-600">
+          <label className="flex flex-col gap-1 text-sm text-doux">
             Prix total (FCFA)
             <input className={champ + " font-semibold"} inputMode="numeric" placeholder="15000"
               value={prix} onChange={(e) => setPrix(e.target.value.replace(/\D/g, ""))} required />
@@ -506,7 +506,7 @@ export default function NouvelleCommande() {
           </div>
 
           {paiement === "avance" && (
-            <label className="flex flex-col gap-1 text-sm text-gray-600">
+            <label className="flex flex-col gap-1 text-sm text-doux">
               Montant de l&apos;avance (FCFA)
               <input className={champ} inputMode="numeric" placeholder="5000" value={avance}
                 onChange={(e) => setAvance(e.target.value.replace(/\D/g, ""))} />
@@ -514,7 +514,7 @@ export default function NouvelleCommande() {
           )}
 
           {montantPaye > 0 && (
-            <label className="flex flex-col gap-1 text-sm text-gray-600">
+            <label className="flex flex-col gap-1 text-sm text-doux">
               Mode de paiement
               <select className={champ} value={mode} onChange={(e) => setMode(e.target.value)}>
                 {MODES.map((m) => <option key={m.id} value={m.id}>{m.nom}</option>)}
@@ -522,26 +522,26 @@ export default function NouvelleCommande() {
             </label>
           )}
 
-          <div className="flex items-center justify-between rounded-xl border border-gray-200 p-4 text-lg">
+          <div className="flex items-center justify-between rounded-xl border border-bordure p-4 text-lg">
             <span>Reste à payer</span>
-            <strong className="text-xl text-orange-700">{argent(reste)}</strong>
+            <strong className="text-xl text-brun">{argent(reste)}</strong>
           </div>
 
-          <label className="flex flex-col gap-1 text-sm text-gray-600">
+          <label className="flex flex-col gap-1 text-sm text-doux">
             Date de livraison
             <input type="date" className={champ} value={livraison}
               min={new Date().toISOString().slice(0, 10)}
               onChange={(e) => setLivraison(e.target.value)} required />
           </label>
 
-          {msg && <p className="font-semibold text-red-700">{msg}</p>}
+          {msg && <p className="font-semibold text-retard">{msg}</p>}
           <div className="flex gap-3">
             <button type="button" onClick={() => { setMsg(""); setEtape(1); }}
-              className="rounded-lg border-2 border-gray-300 p-3 text-lg font-semibold">
+              className="rounded-lg border-2 border-doux p-3 text-lg font-semibold">
               Retour
             </button>
             <button disabled={envoi}
-              className="flex-1 rounded-lg bg-orange-700 p-3 text-lg font-semibold text-white disabled:opacity-50">
+              className="flex-1 rounded-lg bg-encre p-3 text-lg font-semibold text-ivoire disabled:opacity-50">
               {envoi ? "Enregistrement..." : "Enregistrer la commande"}
             </button>
           </div>
