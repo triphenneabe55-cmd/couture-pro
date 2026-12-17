@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import BarreNavigation from "@/components/BarreNavigation";
 
 type Client = { id: string; nom: string; telephone: string | null };
 
@@ -57,8 +58,7 @@ export default function Clients() {
   const champ = "w-full rounded-lg border border-gray-300 p-3 text-lg";
 
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-4 p-6">
-            <Link href="/accueil" className="underline">← Accueil</Link>
+        <main className="mx-auto flex max-w-md flex-col gap-4 p-6 pb-28">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{atelier}</h1>
         <button className="underline" onClick={deconnexion}>Me déconnecter</button>
@@ -91,6 +91,7 @@ export default function Clients() {
         ))}
         {visibles.length === 0 && <li className="text-gray-600">Aucun client pour l'instant.</li>}
       </ul>
+            <BarreNavigation />
     </main>
   );
 }
