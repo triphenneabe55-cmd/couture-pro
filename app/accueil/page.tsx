@@ -139,9 +139,9 @@ export default function Accueil() {
         <div className="text-sm text-gray-600">à encaisser (restes à payer)</div>
       </div>
 
-      <Link href="/clients"
+           <Link href="/nouvelle-commande"
         className="rounded-lg bg-orange-700 p-3 text-center text-lg font-semibold text-white">
-        Nouvelle commande (choisir un client)
+        + Nouvelle commande
       </Link>
       <Link href="/clients" className="text-center underline">Mes clients</Link>
 
