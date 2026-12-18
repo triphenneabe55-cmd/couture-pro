@@ -1,97 +1,72 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import BarreNavigation from "@/components/BarreNavigation";
 
 type Client = { id: string; nom: string; telephone: string | null };
 
+const norm = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
 export default function Clients() {
   const router = useRouter();
-  const [atelier, setAtelier] = useState("");
-  const [atelierId, setAtelierId] = useState("");
   const [clients, setClients] = useState<Client[]>([]);
-  const [nom, setNom] = useState("");
-  const [tel, setTel] = useState("");
   const [recherche, setRecherche] = useState("");
-  const [msg, setMsg] = useState("");
-
-  const charger = useCallback(async () => {
-    const { data } = await supabase
-      .from("clients")
-      .select("id, nom, telephone")
-      .order("nom");
-    setClients(data ?? []);
-  }, []);
+  const [charge, setCharge] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
       if (!data.session) return router.replace("/login");
-      setAtelierId(data.session.user.id);
-      const { data: a } = await supabase.from("ateliers").select("nom").single();
-      setAtelier(a?.nom ?? "");
-      charger();
+      const { data: c } = await supabase
+        .from("clients")
+        .select("id, nom, telephone")
+        .order("nom");
+      setClients((c ?? []) as Client[]);
+      setCharge(true);
     });
-  }, [router, charger]);
+  }, [router]);
 
-  async function ajouter(e: React.FormEvent) {
-    e.preventDefault();
-    setMsg("");
-    const { error } = await supabase
-      .from("clients")
-      .insert({ atelier_id: atelierId, nom, telephone: tel || null });
-    if (error) return setMsg(error.message);
-    setNom("");
-    setTel("");
-    charger();
-  }
-
-  async function deconnexion() {
-    await supabase.auth.signOut();
-    router.replace("/login");
-  }
+  if (!charge) return <main className="p-6">Chargement...</main>;
 
   const visibles = clients.filter((c) =>
-    c.nom.toLowerCase().includes(recherche.toLowerCase())
+    norm(c.nom).includes(norm(recherche.trim()))
   );
-  const champ = "w-full rounded-lg border border-doux p-3 text-lg";
 
   return (
-        <main className="mx-auto flex max-w-md flex-col gap-4 p-6 pb-28">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">{atelier}</h1>
-        <button className="underline" onClick={deconnexion}>Me déconnecter</button>
-      </div>
+    <main className="mx-auto flex max-w-md flex-col gap-4 p-6 pb-28">
+      <h1 className="text-2xl font-bold">Clients ({clients.length})</h1>
 
-      <form onSubmit={ajouter} className="flex flex-col gap-3 rounded-xl border border-bordure p-4">
-        <h2 className="text-lg font-semibold">Nouveau client</h2>
-        <input className={champ} placeholder="Nom du client" value={nom}
-          onChange={(e) => setNom(e.target.value)} required />
-        <input className={champ} type="tel" placeholder="Téléphone (WhatsApp)" value={tel}
-          onChange={(e) => setTel(e.target.value)} />
-        <button className="rounded-lg bg-encre p-3 text-lg font-semibold text-ivoire">
-          Ajouter le client
-        </button>
-        {msg && <p className="text-retard">{msg}</p>}
-      </form>
+      <input
+        className="w-full rounded-lg border border-doux bg-white p-3 text-lg text-encre"
+        placeholder="Chercher un client..."
+        value={recherche}
+        onChange={(e) => setRecherche(e.target.value)}
+      />
 
-      <input className={champ} placeholder="Chercher un client..." value={recherche}
-        onChange={(e) => setRecherche(e.target.value)} />
-
-      <h2 className="text-lg font-semibold">Mes clients ({visibles.length})</h2>
       <ul className="flex flex-col gap-2">
         {visibles.map((c) => (
-                    <li key={c.id}>
-            <Link href={`/clients/${c.id}`} className="block rounded-lg border border-bordure p-3">
+          <li key={c.id}>
+            <Link
+              href={`/clients/${c.id}`}
+              className="block rounded-lg border border-bordure bg-white p-3"
+            >
               <div className="text-lg font-semibold">{c.nom}</div>
               <div className="text-doux">{c.telephone ?? "Pas de téléphone"}</div>
             </Link>
           </li>
         ))}
-        {visibles.length === 0 && <li className="text-doux">Aucun client pour l'instant.</li>}
+        {visibles.length === 0 && (
+          <li className="text-doux">
+            {clients.length === 0
+              ? "Aucun client. Les clients se créent avec « + Nouvelle commande »."
+              : "Aucun client ne correspond à cette recherche."}
+          </li>
+        )}
       </ul>
-            <BarreNavigation />
+
+      <BarreNavigation />
     </main>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
@@ -81,9 +81,9 @@ async function reduire(fichier: File): Promise<Blob> {
     )
   );
 }
-
-export default function NouvelleCommande() {
+function NouvelleCommande() {
   const router = useRouter();
+  const clientParam = useSearchParams().get("client");
   const [etape, setEtape] = useState<1 | 2>(1);
   const [clients, setClients] = useState<ClientLigne[]>([]);
   const [nomClient, setNomClient] = useState("");
@@ -105,17 +105,6 @@ export default function NouvelleCommande() {
   const [msg, setMsg] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [sauvee, setSauvee] = useState<{ client_id: string; commande_id: string } | null>(null);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!data.session) return router.replace("/login");
-      const { data: c } = await supabase
-        .from("clients")
-        .select("id, nom, telephone")
-        .order("nom");
-      setClients((c ?? []) as ClientLigne[]);
-    });
-  }, [router]);
 
   const chargerMesures = useCallback(
     async (clientId: string | null, type: string, suggerees: string[]) => {
@@ -140,6 +129,25 @@ export default function NouvelleCommande() {
     },
     []
   );
+
+    useEffect(() => {
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!data.session) return router.replace("/login");
+      const { data: c } = await supabase
+        .from("clients")
+        .select("id, nom, telephone")
+        .order("nom");
+      const liste = (c ?? []) as ClientLigne[];
+      setClients(liste);
+      const prechoisi = clientParam ? liste.find((x) => x.id === clientParam) : undefined;
+      if (prechoisi) {
+        setChoisi(prechoisi);
+        setNomClient(prechoisi.nom);
+        setTelephone(prechoisi.telephone ?? "");
+        chargerMesures(prechoisi.id, "Chemise", MESURES.Chemise);
+      }
+    });
+  }, [router, clientParam, chargerMesures]);
 
   const typeFinal = vetement === "Autre" ? autreNom.trim() : vetement;
 
@@ -548,5 +556,11 @@ export default function NouvelleCommande() {
         </form>
       )}
     </main>
+  );
+}
+export default function page(){
+  return (
+    <Suspense fallback={<main className="p-6">Chargement....</main>}>
+    </Suspense>
   );
 }

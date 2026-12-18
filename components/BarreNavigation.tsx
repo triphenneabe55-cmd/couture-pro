@@ -9,7 +9,7 @@ export default function BarreNavigation() {
     <Link
       href={href}
       className={`flex-1 py-4 text-center font-semibold ${
-        chemin === href ? "text-encre" : "text-doux"
+               chemin === href || chemin.startsWith(href + "/") ? "text-encre" : "text-doux"
       }`}
     >
       {texte}
