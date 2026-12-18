@@ -117,7 +117,7 @@ function FicheClient() {
     await charger();
   }
 
-  if (!client) return <main className="p-6">Chargement...</main>;
+  if (!client) return <main className="flex min-h-[60vh] animate-pulse items-center justify-center p-6 text-doux">Chargement...</main>;
 
   const num = chiffresTel(client.telephone);
   const champ = "w-full rounded-lg border border-doux p-3 text-lg text-encre";
@@ -217,7 +217,7 @@ function FicheClient() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<main className="p-6">Chargement...</main>}>
+    <Suspense fallback={<main className="flex min-h-[60vh] animate-pulse items-center justify-center p-6 text-doux">Chargement...</main>}>
       <FicheClient />
     </Suspense>
   );

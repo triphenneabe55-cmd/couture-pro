@@ -70,7 +70,7 @@ export default function Accueil() {
     router.replace("/login");
   }
 
-  if (!charge) return <main className="p-6">Chargement...</main>;
+  if (!charge) return <main className="flex min-h-[60vh] animate-pulse items-center justify-center p-6 text-doux">Chargement...</main>;
 
   const aujourdhui = jourNum(new Date().toISOString().slice(0, 10));
   const ecart = (c: Cmd) => jourNum(c.date_livraison) - aujourdhui;

@@ -28,7 +28,7 @@ export default function Clients() {
     });
   }, [router]);
 
-  if (!charge) return <main className="p-6">Chargement...</main>;
+  if (!charge) return <main className="flex min-h-[60vh] animate-pulse items-center justify-center p-6 text-doux">Chargement...</main>;
 
   const visibles = clients.filter((c) =>
     norm(c.nom).includes(norm(recherche.trim()))

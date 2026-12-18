@@ -229,7 +229,7 @@ function DetailCommande() {
     }`;
   const champ = "w-full rounded-lg border border-doux p-3 text-lg text-encre";
 
-  if (!cmd) return <main className="p-6">Chargement...</main>;
+  if (!cmd) return <main className="flex min-h-[60vh] animate-pulse items-center justify-center p-6 text-doux">Chargement...</main>;
 
   const reste = Number(cmd.reste_a_payer);
   const details = Object.entries(cmd.style ?? {})
@@ -380,10 +380,17 @@ function DetailCommande() {
         </button>
       </div>
 
-      <label className="cursor-pointer rounded-lg bg-encre p-3 text-center text-lg font-semibold text-ivoire">
-        Ajouter une photo
-        <input type="file" accept="image/*" className="hidden" onChange={ajouterPhoto} />
-      </label>
+          <div className="flex gap-2">
+        <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-lg bg-encre p-3 text-center font-semibold text-ivoire">
+          Prendre une photo
+          <input type="file" accept="image/*" capture="environment" className="hidden"
+            onChange={ajouterPhoto} />
+        </label>
+        <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-lg border-2 border-encre p-3 text-center font-semibold">
+          Choisir dans la galerie
+          <input type="file" accept="image/*" className="hidden" onChange={ajouterPhoto} />
+        </label>
+      </div>
       {msg && <p className="font-semibold">{msg}</p>}
 
       <div className="grid grid-cols-2 gap-3">
@@ -405,7 +412,7 @@ function DetailCommande() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<main className="p-6">Chargement...</main>}>
+    <Suspense fallback={<main className="flex min-h-[60vh] animate-pulse items-center justify-center p-6 text-doux">Chargement...</main>}>
       <DetailCommande />
     </Suspense>
   );

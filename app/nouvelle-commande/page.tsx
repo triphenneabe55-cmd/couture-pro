@@ -3,6 +3,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { messageErreur } from "@/lib/erreurs";
 
 type ClientLigne = { id: string; nom: string; telephone: string | null };
 type Ligne = { nom: string; valeur: string; perso: boolean };
@@ -227,6 +228,7 @@ function NouvelleCommande() {
     const m = mesuresNombres();
     if (typeof m === "string") return setMsg(m);
     setEtape(2);
+    window.scrollTo({ top: 0 });
   }
 
   const prixNum = nombre(prix);
@@ -246,6 +248,9 @@ function NouvelleCommande() {
       setEtape(1);
       return setMsg(m);
     }
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      return setMsg("Pas de connexion. Vos saisies sont conservées : réessayez dès que le réseau revient.");
+    }
     setEnvoi(true);
     const { data, error } = await supabase.rpc("creer_commande_complete", {
       p_client_id: choisi?.id ?? null,
@@ -263,7 +268,7 @@ function NouvelleCommande() {
     });
     if (error || !data) {
       setEnvoi(false);
-      return setMsg(error?.message ?? "Erreur inconnue.");
+      return setMsg(error ? messageErreur(error) : "Erreur inconnue.");
     }
     const ids = data as { client_id: string; commande_id: string };
 
@@ -305,9 +310,12 @@ function NouvelleCommande() {
       actif ? "border-encre bg-encre text-ivoire" : "border-doux text-encre"
     }`;
   const bouton = (actif: boolean) =>
-    `rounded-lg border-2 p-3 text-left font-semibold ${
+    `min-h-12 rounded-lg border-2 p-3 text-left font-semibold ${
       actif ? "border-encre" : "border-bordure"
     }`;
+  const barre = "fixed inset-x-0 bottom-0 z-40 border-t border-bordure bg-white";
+  const barreContenu =
+    "mx-auto flex max-w-md gap-3 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]";
 
   if (sauvee) {
     return (
@@ -320,14 +328,14 @@ function NouvelleCommande() {
           className="rounded-lg bg-encre p-3 text-center text-lg font-semibold text-ivoire">
           Ouvrir la commande
         </Link>
-        <Link href="/accueil" className="text-center underline">Retour à l&apos;accueil</Link>
+        <Link href="/accueil" className="py-2 text-center underline">Retour à l&apos;accueil</Link>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-4 p-6">
-      <Link href="/accueil" className="underline">← Accueil</Link>
+    <main className="mx-auto flex max-w-md flex-col gap-4 p-6 pb-28">
+      <Link href="/accueil" className="py-1 underline">← Accueil</Link>
       <div>
         <div className="text-sm font-semibold text-doux">
           ÉTAPE {etape} SUR 2 · {etape === 1 ? "CLIENT, MESURES ET MODÈLE" : "PRIX ET LIVRAISON"}
@@ -342,7 +350,9 @@ function NouvelleCommande() {
             {choisi ? (
               <div className="flex items-center justify-between rounded-lg border-2 border-encre bg-white p-3">
                 <strong className="text-lg">{choisi.nom}</strong>
-                <button type="button" className="underline" onClick={changerClient}>Changer</button>
+                <button type="button" className="px-2 py-2 underline" onClick={changerClient}>
+                  Changer
+                </button>
               </div>
             ) : (
               <>
@@ -350,7 +360,7 @@ function NouvelleCommande() {
                   value={nomClient} onChange={(e) => setNomClient(e.target.value)} />
                 {suggestions.map((c) => (
                   <button key={c.id} type="button"
-                    className="rounded-lg border border-bordure bg-white p-3 text-left"
+                    className="min-h-12 rounded-lg border border-bordure bg-white p-3 text-left"
                     onClick={() => choisirClient(c)}>
                     <strong>{c.nom}</strong>{" "}
                     <span className="text-doux">{c.telephone ?? ""}</span>
@@ -397,7 +407,7 @@ function NouvelleCommande() {
                       className="w-1/3 rounded-lg border border-doux bg-white p-3 text-lg font-semibold text-encre"
                       value={l.valeur} onChange={(e) => majLigne(i, { valeur: e.target.value })} />
                     <button type="button" aria-label="Retirer cette mesure"
-                      className="px-2 text-xl text-retard" onClick={() => retirerLigne(i)}>
+                      className="px-3 py-2 text-xl text-retard" onClick={() => retirerLigne(i)}>
                       ✕
                     </button>
                   </>
@@ -412,7 +422,7 @@ function NouvelleCommande() {
               </div>
             ))}
             <button type="button"
-              className="rounded-lg border-2 border-dashed border-doux p-3 font-semibold"
+              className="min-h-12 rounded-lg border-2 border-dashed border-doux p-3 font-semibold"
               onClick={ajouterLigne}>
               + Ajouter une mesure
             </button>
@@ -454,19 +464,26 @@ function NouvelleCommande() {
                 Modèle d&apos;inspiration
               </button>
             </div>
-            <label className="cursor-pointer rounded-lg bg-encre p-3 text-center text-lg font-semibold text-ivoire">
-              Ajouter une photo
-              <input type="file" accept="image/*" className="hidden" onChange={ajouterPhoto} />
-            </label>
+            <div className="flex gap-2">
+              <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-lg bg-encre p-3 text-center font-semibold text-ivoire">
+                Prendre une photo
+                <input type="file" accept="image/*" capture="environment" className="hidden"
+                  onChange={ajouterPhoto} />
+              </label>
+              <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-lg border-2 border-encre p-3 text-center font-semibold">
+                Choisir dans la galerie
+                <input type="file" accept="image/*" className="hidden" onChange={ajouterPhoto} />
+              </label>
+            </div>
             <div className="grid grid-cols-2 gap-3">
               {photos.map((p) => (
                 <div key={p.id} className="flex flex-col gap-1">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.apercu} alt={p.type}
                     className="aspect-square w-full rounded-lg border border-bordure object-cover" />
-                  <div className="flex justify-between text-sm">
+                  <div className="flex items-center justify-between text-sm">
                     <span>{p.type === "croquis" ? "Croquis" : "Inspiration"}</span>
-                    <button type="button" className="text-retard underline"
+                    <button type="button" className="px-1 py-2 text-retard underline"
                       onClick={() => retirerPhoto(p)}>
                       Retirer
                     </button>
@@ -478,10 +495,15 @@ function NouvelleCommande() {
           </section>
 
           {msg && <p className="font-semibold text-retard">{msg}</p>}
-          <button type="button" onClick={suivant}
-            className="rounded-lg bg-encre p-3 text-lg font-semibold text-ivoire">
-            Suivant
-          </button>
+
+          <div className={barre}>
+            <div className={barreContenu}>
+              <button type="button" onClick={suivant}
+                className="min-h-12 flex-1 rounded-lg bg-encre p-3 text-lg font-semibold text-ivoire">
+                Suivant
+              </button>
+            </div>
+          </div>
         </>
       )}
 
@@ -543,15 +565,18 @@ function NouvelleCommande() {
           </label>
 
           {msg && <p className="font-semibold text-retard">{msg}</p>}
-          <div className="flex gap-3">
-            <button type="button" onClick={() => { setMsg(""); setEtape(1); }}
-              className="rounded-lg border-2 border-doux p-3 text-lg font-semibold">
-              Retour
-            </button>
-            <button disabled={envoi}
-              className="flex-1 rounded-lg bg-encre p-3 text-lg font-semibold text-ivoire disabled:opacity-50">
-              {envoi ? "Enregistrement..." : "Enregistrer la commande"}
-            </button>
+
+          <div className={barre}>
+            <div className={barreContenu}>
+              <button type="button" onClick={() => { setMsg(""); setEtape(1); }}
+                className="min-h-12 rounded-lg border-2 border-doux px-5 text-lg font-semibold">
+                Retour
+              </button>
+              <button disabled={envoi}
+                className="min-h-12 flex-1 rounded-lg bg-encre p-3 text-lg font-semibold text-ivoire disabled:opacity-50">
+                {envoi ? "Enregistrement..." : "Enregistrer la commande"}
+              </button>
+            </div>
           </div>
         </form>
       )}
@@ -561,7 +586,13 @@ function NouvelleCommande() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<main className="p-6">Chargement...</main>}>
+    <Suspense
+      fallback={
+        <main className="flex min-h-[60vh] animate-pulse items-center justify-center p-6 text-doux">
+          Chargement...
+        </main>
+      }
+    >
       <NouvelleCommande />
     </Suspense>
   );
