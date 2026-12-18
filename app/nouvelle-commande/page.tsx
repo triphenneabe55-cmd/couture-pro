@@ -81,6 +81,7 @@ async function reduire(fichier: File): Promise<Blob> {
     )
   );
 }
+
 function NouvelleCommande() {
   const router = useRouter();
   const clientParam = useSearchParams().get("client");
@@ -130,7 +131,7 @@ function NouvelleCommande() {
     []
   );
 
-    useEffect(() => {
+  useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
       if (!data.session) return router.replace("/login");
       const { data: c } = await supabase
@@ -266,7 +267,6 @@ function NouvelleCommande() {
     }
     const ids = data as { client_id: string; commande_id: string };
 
-    // La commande existe : on envoie maintenant les photos
     const { data: s } = await supabase.auth.getSession();
     const atelierId = s.session?.user.id ?? "";
     let echec = false;
@@ -299,10 +299,10 @@ function NouvelleCommande() {
       ? clients.filter((c) => norm(c.nom).includes(norm(nomClient.trim()))).slice(0, 5)
       : [];
 
-  const champ = "w-full rounded-lg border border-doux p-3 text-lg text-encre";
+  const champ = "w-full rounded-lg border border-doux bg-white p-3 text-lg text-encre";
   const chip = (actif: boolean) =>
-    `rounded-full border px-4 py-2 font-semibold ${
-      actif ? "border-encre bg-encre text-ivoire" : "border-doux"
+    `min-h-11 rounded-full border px-4 font-semibold ${
+      actif ? "border-encre bg-encre text-ivoire" : "border-doux text-encre"
     }`;
   const bouton = (actif: boolean) =>
     `rounded-lg border-2 p-3 text-left font-semibold ${
@@ -340,7 +340,7 @@ function NouvelleCommande() {
           <section className="flex flex-col gap-2">
             <label htmlFor="nomc" className="text-sm text-doux">Nom du client</label>
             {choisi ? (
-              <div className="flex items-center justify-between rounded-lg border-2 border-encre p-3">
+              <div className="flex items-center justify-between rounded-lg border-2 border-encre bg-white p-3">
                 <strong className="text-lg">{choisi.nom}</strong>
                 <button type="button" className="underline" onClick={changerClient}>Changer</button>
               </div>
@@ -350,7 +350,7 @@ function NouvelleCommande() {
                   value={nomClient} onChange={(e) => setNomClient(e.target.value)} />
                 {suggestions.map((c) => (
                   <button key={c.id} type="button"
-                    className="rounded-lg border border-bordure p-3 text-left"
+                    className="rounded-lg border border-bordure bg-white p-3 text-left"
                     onClick={() => choisirClient(c)}>
                     <strong>{c.nom}</strong>{" "}
                     <span className="text-doux">{c.telephone ?? ""}</span>
@@ -391,10 +391,10 @@ function NouvelleCommande() {
                 {l.perso ? (
                   <>
                     <input aria-label="Nom de la mesure" placeholder="Nom de la mesure"
-                      className="w-1/2 rounded-lg border border-doux p-3 text-base text-encre"
+                      className="w-1/2 rounded-lg border border-doux bg-white p-3 text-base text-encre"
                       value={l.nom} onChange={(e) => majLigne(i, { nom: e.target.value })} />
                     <input aria-label="Valeur de la mesure" inputMode="decimal" placeholder="cm"
-                      className="w-1/3 rounded-lg border border-doux p-3 text-lg font-semibold text-encre"
+                      className="w-1/3 rounded-lg border border-doux bg-white p-3 text-lg font-semibold text-encre"
                       value={l.valeur} onChange={(e) => majLigne(i, { valeur: e.target.value })} />
                     <button type="button" aria-label="Retirer cette mesure"
                       className="px-2 text-xl text-retard" onClick={() => retirerLigne(i)}>
@@ -405,7 +405,7 @@ function NouvelleCommande() {
                   <label className="flex w-full items-center gap-2">
                     <span className="w-1/2">{l.nom}</span>
                     <input inputMode="decimal" placeholder="cm"
-                      className="w-1/3 rounded-lg border border-doux p-3 text-lg font-semibold text-encre"
+                      className="w-1/3 rounded-lg border border-doux bg-white p-3 text-lg font-semibold text-encre"
                       value={l.valeur} onChange={(e) => majLigne(i, { valeur: e.target.value })} />
                   </label>
                 )}
@@ -418,7 +418,7 @@ function NouvelleCommande() {
             </button>
             <label className="mt-2 flex flex-col gap-1 text-sm text-doux">
               Remarques
-              <textarea className="rounded-lg border border-doux p-3 text-base text-encre"
+              <textarea className="rounded-lg border border-doux bg-white p-3 text-base text-encre"
                 rows={2} value={remarques} onChange={(e) => setRemarques(e.target.value)} />
             </label>
           </section>
@@ -429,7 +429,7 @@ function NouvelleCommande() {
               {STYLES[vetement].map((nom) => (
                 <label key={nom} className="flex flex-col gap-1 text-sm text-doux">
                   {nom}
-                  <input className="rounded-lg border border-doux p-3 text-lg text-encre"
+                  <input className="rounded-lg border border-doux bg-white p-3 text-lg text-encre"
                     value={style[nom] ?? ""}
                     onChange={(e) => setStyle({ ...style, [nom]: e.target.value })} />
                 </label>
@@ -487,7 +487,7 @@ function NouvelleCommande() {
 
       {etape === 2 && (
         <form onSubmit={enregistrer} className="flex flex-col gap-4">
-          <div className="rounded-xl border border-bordure p-3">
+          <div className="rounded-xl border border-bordure bg-white p-3">
             <strong>{choisi ? choisi.nom : nomClient.trim()}</strong> · {typeFinal}
             {tissu.trim() && <span className="text-doux"> · {tissu.trim()}</span>}
             {photos.length > 0 && (
@@ -530,7 +530,7 @@ function NouvelleCommande() {
             </label>
           )}
 
-          <div className="flex items-center justify-between rounded-xl border border-bordure p-4 text-lg">
+          <div className="flex items-center justify-between rounded-xl border border-bordure bg-white p-4 text-lg">
             <span>Reste à payer</span>
             <strong className="text-xl text-brun">{argent(reste)}</strong>
           </div>
@@ -558,9 +558,11 @@ function NouvelleCommande() {
     </main>
   );
 }
-export default function page(){
+
+export default function Page() {
   return (
-    <Suspense fallback={<main className="p-6">Chargement....</main>}>
+    <Suspense fallback={<main className="p-6">Chargement...</main>}>
+      <NouvelleCommande />
     </Suspense>
   );
 }
