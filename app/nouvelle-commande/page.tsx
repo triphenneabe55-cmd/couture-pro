@@ -356,7 +356,7 @@ function NouvelleCommande() {
               </div>
             ) : (
               <>
-                <input id="nomc" className={champ} placeholder="Par exemple Awa Koné"
+                <input id="nomc" className={champ} placeholder="Par exemple YAO paul"
                   value={nomClient} onChange={(e) => setNomClient(e.target.value)} />
                 {suggestions.map((c) => (
                   <button key={c.id} type="button"
